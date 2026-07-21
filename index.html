@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Research Rama Tracker v2.38</title>
+    <title>Research Rama Tracker v2.40</title>
     
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0d6efd">
@@ -93,6 +93,14 @@
                             <div id="ec_reminder_text" class="small fw-bold"></div>
                         </div>
                         <div id="mr_name_display" class="text-success small mt-2 fw-bold" style="display:none;"></div>
+                        
+                        <!-- เริ่มต้น: ส่วนของ MS สำหรับเปลี่ยนตัว MR -->
+                        <div id="mr_select_section" class="mt-2 p-2 bg-white border border-success rounded shadow-sm" style="display:none;">
+                            <label class="form-label fw-bold text-success small">👨‍⚕️ ผู้วิจัยหลัก (Main Research)</label>
+                            <select id="ramaID_MR" class="form-select form-select-sm border-success"></select>
+                            <div class="text-muted small mt-1">✨ เฉพาะอาจารย์ที่ปรึกษา (MS) ที่สามารถเปลี่ยนผู้วิจัยหลักได้</div>
+                        </div>
+                        <!-- สิ้นสุด: ส่วนของ MS สำหรับเปลี่ยนตัว MR -->
                     </div>
                     
                     <div class="mb-3 mt-3">
@@ -342,6 +350,11 @@
                 data.mainStaffs.forEach(s => msHTML += `<option value="${s.id}">${s.name}</option>`);
                 document.getElementById('ramaID_MS').innerHTML = msHTML;
 
+                // === โค้ดที่ต้องเพิ่ม: ดึงรายชื่อแพทย์ใส่ช่องเปลี่ยน MR ===
+                let mrHTML = '<option value="">-- เลือกผู้วิจัยหลัก --</option>';
+                data.doctors.forEach(d => mrHTML += `<option value="${d.id}">${d.name}</option>`);
+                document.getElementById('ramaID_MR').innerHTML = mrHTML;
+
                 document.getElementById('login-section').style.display = 'none';
                 document.getElementById('app-section').style.display = 'block';
                 
@@ -364,8 +377,9 @@
         const fullList = isDoctor ? masterData.doctors : masterData.otherStaffs;
         const currentField = isDoctor ? 'other_research' : 'other_staff';
         const alreadySelected = currentData[currentField] || [];
-        const mrID = getSafeData(currentData, 'ramaID_MR');
-        const msID = document.getElementById('ramaID_MS').value;
+        // ตรวจสอบว่าถ้า MS มีการเปลี่ยน MR อยู่บนหน้าจอ ให้ใช้ค่าใหม่เพื่อดักการเลือกชื่อซ้ำในทีมวิจัย
+        const mrSelect = document.getElementById('ramaID_MR');
+        const mrID = (!mrSelect.disabled && mrSelect.offsetParent !== null) ? mrSelect.value : getSafeData(currentData, 'ramaID_MR');
 
         const filteredList = fullList.filter(item => {
             if (isDoctor && isSameID(item.id, mrID)) return false;
@@ -419,12 +433,17 @@
         if (!val) { closeForm(); return; }
         form.style.display = 'block';
 
-        if (val === 'new') {
+    if (val === 'new') {
             currentData = { ramaID_MR: currentUser.id, other_research: [], other_staff: [] };
             form.reset();
             currentData.main_research = masterData.currentUserName;
             document.getElementById('mr_name_display').innerText = `👨‍⚕️ ผู้วิจัยหลัก: ${currentData.main_research}`;
             document.getElementById('mr_name_display').style.display = 'block';
+            
+            // === โค้ดที่ต้องเพิ่ม ===
+            document.getElementById('mr_select_section').style.display = 'none';
+            document.getElementById('ramaID_MR').disabled = true;
+            
             document.getElementById('existing_draft_link').style.display = 'none';
             document.getElementById('ec_reminder_section').style.display = 'none';
             
@@ -455,8 +474,27 @@
             isViewer = !currentPerms.isMR && !currentPerms.isMS;
 
             const mrNameStr = getSafeData(res, 'main_research') || dbMR;
-            document.getElementById('mr_name_display').innerText = `👨‍⚕️ ผู้วิจัยหลัก: ${mrNameStr}`;
-            document.getElementById('mr_name_display').style.display = 'block';
+            
+            // 🌟 เริ่มต้น: ลอจิกเปิด/ปิด Dropdown ให้ MS เปลี่ยนตัว MR
+            let mrSelect = document.getElementById('ramaID_MR');
+            let optionExistsMR = Array.from(mrSelect.options).some(opt => opt.value === dbMR);
+            if (!optionExistsMR && dbMR) {
+                mrSelect.add(new Option(mrNameStr, dbMR));
+            }
+            mrSelect.value = dbMR || '';
+
+            if (currentPerms.isMS) {
+                document.getElementById('mr_name_display').style.display = 'none';
+                document.getElementById('mr_select_section').style.display = 'block';
+                mrSelect.disabled = false;
+            } else {
+                document.getElementById('mr_name_display').innerText = `👨‍⚕️ ผู้วิจัยหลัก: ${mrNameStr}`;
+                document.getElementById('mr_name_display').style.display = 'block';
+                document.getElementById('mr_select_section').style.display = 'none';
+                mrSelect.disabled = true;
+            }
+            // 🌟 สิ้นสุด: ลอจิก MR
+            
             document.getElementById('Title').value = getSafeData(res, 'Title') || '';
 
             let msSelect = document.getElementById('ramaID_MS');
@@ -662,6 +700,7 @@
             const payload = { ...currentData };
             payload.Title = titleInput;
             
+            // ตรวจสอบการเลือก MS
             const msSelect = document.getElementById('ramaID_MS');
             if (!msSelect.disabled) {
                 payload.ramaID_MS = msSelect.value;
@@ -671,7 +710,18 @@
                 }
             }
 
-            if (!payload.main_research) payload.main_research = currentData.main_research;
+            // 🌟 ตรวจสอบการเปลี่ยนแปลง MR (ถ้า MS เป็นคนแก้)
+            const mrSelect = document.getElementById('ramaID_MR');
+            if (mrSelect && !mrSelect.disabled && mrSelect.offsetParent !== null) {
+                payload.ramaID_MR = mrSelect.value;
+                payload.main_research = mrSelect.options[mrSelect.selectedIndex]?.text;
+                if (payload.main_research && payload.main_research.includes('-- เลือก')) {
+                    payload.main_research = "";
+                }
+            } else {
+                if (!payload.main_research) payload.main_research = currentData.main_research;
+            }
+
             payload.other_research = currentData.other_research.join('\n');
             payload.other_staff = currentData.other_staff.join('\n');
             
