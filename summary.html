@@ -14,14 +14,19 @@
         .text-start { text-align: left !important; }
         .badge-count { font-size: 0.85rem; width: 30px; display: inline-block; }
         .group-text { font-size: 0.75rem; color: #6c757d; font-weight: normal; }
+        @media print {
+            body { background-color: #fff; }
+            .no-print { display: none !important; }
+            .summary-card { box-shadow: none; border: 1px solid #dee2e6; }
+        }
     </style>
 </head>
 <body>
 
 <div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="text-primary fw-bold mb-0">📈 สรุปงานวิจัยหน่วยโรคผิวหนัง </h3>
-        <div>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <h3 class="text-primary fw-bold mb-0">📈 สรุปงานวิจัยหน่วยโรคผิวหนัง</h3>
+        <div class="no-print">
             <button class="btn btn-outline-primary shadow-sm me-2" onclick="loadSummary()">🔄 รีเฟรชข้อมูล</button>
             <button class="btn btn-primary shadow-sm" onclick="window.print()">🖨️ พิมพ์รายงาน</button>
         </div>
@@ -31,6 +36,8 @@
         <div class="spinner-border text-primary" role="status"></div>
         <p class="mt-2 text-muted">กำลังคำนวณและจัดเรียงข้อมูล...</p>
     </div>
+
+    <div id="error-box" class="alert alert-danger text-center" style="display: none;"></div>
 
     <div id="summary-content" style="display: none;">
         <div class="row g-4">
@@ -82,88 +89,113 @@
 <script>
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbyPuWxqyYQ7ulh0Dyb-fgc29FbtYfoSHtu9MgN-Rih9PKKshHDuiDncC6qZJe6OoGU/exec';
 
-    window.onload = () => { loadSummary(); };
+    const TABLE_THEMES = {
+        doctor: { mainBadge: 'bg-primary', otherBadge: 'bg-info text-dark', footerRow: 'table-primary' },
+        staff: { mainBadge: 'bg-success', otherBadge: 'bg-warning text-dark', footerRow: 'table-success' }
+    };
 
-    function loadSummary() {
-        document.getElementById('summary-content').style.display = 'none';
-        document.getElementById('loading-spinner').style.display = 'block';
+    const $ = id => document.getElementById(id);
+    const toggleDisplay = (id, show) => { $(id).style.display = show ? 'block' : 'none'; };
 
-        fetch(`${GAS_URL}?action=getAllResearch`)
-            .then(res => res.json())
-            .then(data => {
-                if(data.error) return Swal.fire('Error', data.error, 'error');
-
-                let doctorStats = {};
-                let staffStats = {};
-
-                // เอาชื่อและกลุ่มมาตั้งต้น
-                (data.doctors || []).forEach(p => doctorStats[p.name] = { group: p.group, main: 0, other: 0, total: 0 });
-                (data.staffs || []).forEach(p => staffStats[p.name] = { group: p.group, main: 0, other: 0, total: 0 });
-
-                // นับคะแนน
-                data.researches.forEach(res => {
-                    let mr = (res.main_research || "").trim();
-                    if (mr && doctorStats[mr]) { doctorStats[mr].main++; doctorStats[mr].total++; }
-
-                    let ors = (res.other_research || "").split('\n').map(n => n.trim()).filter(n => n);
-                    ors.forEach(or => { if (doctorStats[or]) { doctorStats[or].other++; doctorStats[or].total++; } });
-
-                    let ms = (res.main_staff || "").trim();
-                    if (ms && staffStats[ms]) { staffStats[ms].main++; staffStats[ms].total++; }
-
-                    let oss = (res.other_staff || "").split('\n').map(n => n.trim()).filter(n => n);
-                    oss.forEach(os => { if (staffStats[os]) { staffStats[os].other++; staffStats[os].total++; } });
-                });
-
-                // เรียงลำดับ (Main > Other)
-                const sortedDoctors = Object.entries(doctorStats).sort((a, b) => (b[1].main - a[1].main) || (b[1].other - a[1].other));
-                const sortedStaffs = Object.entries(staffStats).sort((a, b) => (b[1].main - a[1].main) || (b[1].other - a[1].other));
-
-                // วาดตารางแพทย์
-                let docHtml = '';
-                let tMr = 0, tOr = 0, tAllD = 0;
-                sortedDoctors.forEach(([name, stat]) => {
-                    tMr += stat.main; tOr += stat.other; tAllD += stat.total;
-                    docHtml += `
-                        <tr>
-                            <td class="text-start ps-3">
-                                <div class="fw-bold">${name}</div>
-                                <div class="group-text">${stat.group || '-'}</div>
-                            </td>
-                            <td><span class="badge ${stat.main > 0 ? 'bg-primary' : 'bg-secondary opacity-50'} badge-count">${stat.main}</span></td>
-                            <td><span class="badge ${stat.other > 0 ? 'bg-info text-dark' : 'bg-secondary opacity-50'} badge-count">${stat.other}</span></td>
-                            <td class="bg-light fw-bold">${stat.total}</td>
-                        </tr>`;
-                });
-                docHtml += `<tr class="table-primary fw-bold"><td class="text-end pe-3">รวม</td><td>${tMr}</td><td>${tOr}</td><td>${tAllD}</td></tr>`;
-                document.getElementById('doctor-tbody').innerHTML = docHtml;
-
-                // วาดตารางอาจารย์
-                let staffHtml = '';
-                let tMs = 0, tOs = 0, tAllS = 0;
-                sortedStaffs.forEach(([name, stat]) => {
-                    tMs += stat.main; tOs += stat.other; tAllS += stat.total;
-                    staffHtml += `
-                        <tr>
-                            <td class="text-start ps-3">
-                                <div class="fw-bold">${name}</div>
-                                <div class="group-text">${stat.group || '-'}</div>
-                            </td>
-                            <td><span class="badge ${stat.main > 0 ? 'bg-success' : 'bg-secondary opacity-50'} badge-count">${stat.main}</span></td>
-                            <td><span class="badge ${stat.other > 0 ? 'bg-warning text-dark' : 'bg-secondary opacity-50'} badge-count">${stat.other}</span></td>
-                            <td class="bg-light fw-bold">${stat.total}</td>
-                        </tr>`;
-                });
-                staffHtml += `<tr class="table-success fw-bold"><td class="text-end pe-3">รวม</td><td>${tMs}</td><td>${tOs}</td><td>${tAllS}</td></tr>`;
-                document.getElementById('staff-tbody').innerHTML = staffHtml;
-
-                document.getElementById('loading-spinner').style.display = 'none';
-                document.getElementById('summary-content').style.display = 'block';
-
-            }).catch(e => {
-                document.getElementById('loading-spinner').innerHTML = `<div class="text-danger py-5">Error: ${e.message}</div>`;
-            });
+    function getSafeData(obj, key) {
+        if (!obj || !key) return '';
+        if (obj[key] !== undefined && obj[key] !== '') return String(obj[key]);
+        const foundKey = Object.keys(obj).find(k => k.toLowerCase() === key.toLowerCase());
+        return foundKey ? String(obj[foundKey] ?? '') : '';
     }
+
+    function splitLines(raw) {
+        return raw ? String(raw).split('\n').map(s => s.trim()).filter(Boolean) : [];
+    }
+
+    function buildStats(peopleList, researches, mainKey, otherKey) {
+        const stats = {};
+        (peopleList || []).forEach(p => {
+            const name = (p.name || '').trim();
+            if (name) stats[name] = { group: p.group || '-', main: 0, other: 0, total: 0 };
+        });
+
+        (researches || []).forEach(res => {
+            const mainName = getSafeData(res, mainKey).trim();
+            if (mainName && stats[mainName]) {
+                stats[mainName].main++;
+                stats[mainName].total++;
+            }
+
+            splitLines(getSafeData(res, otherKey)).forEach(otherName => {
+                if (stats[otherName]) {
+                    stats[otherName].other++;
+                    stats[otherName].total++;
+                }
+            });
+        });
+
+        return Object.entries(stats).sort(
+            (a, b) => (b[1].main - a[1].main) || (b[1].other - a[1].other)
+        );
+    }
+
+    function renderSummaryTable(tbodyId, sortedStats, theme) {
+        let totalMain = 0, totalOther = 0, totalAll = 0;
+
+        const rowsHtml = sortedStats.map(([name, stat]) => {
+            totalMain += stat.main;
+            totalOther += stat.other;
+            totalAll += stat.total;
+
+            return `
+                <tr>
+                    <td class="text-start ps-3">
+                        <div class="fw-bold">${name}</div>
+                        <div class="group-text">${stat.group}</div>
+                    </td>
+                    <td><span class="badge ${stat.main > 0 ? theme.mainBadge : 'bg-secondary opacity-50'} badge-count">${stat.main}</span></td>
+                    <td><span class="badge ${stat.other > 0 ? theme.otherBadge : 'bg-secondary opacity-50'} badge-count">${stat.other}</span></td>
+                    <td class="bg-light fw-bold">${stat.total}</td>
+                </tr>`;
+        }).join('');
+
+        const footerHtml = `
+            <tr class="${theme.footerRow} fw-bold">
+                <td class="text-end pe-3">รวม</td>
+                <td>${totalMain}</td>
+                <td>${totalOther}</td>
+                <td>${totalAll}</td>
+            </tr>`;
+
+        $(tbodyId).innerHTML = rowsHtml + footerHtml;
+    }
+
+    async function loadSummary() {
+        toggleDisplay('summary-content', false);
+        toggleDisplay('error-box', false);
+        toggleDisplay('loading-spinner', true);
+
+        try {
+            const resp = await fetch(`${GAS_URL}?action=getAllResearch`);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+            const data = await resp.json();
+            if (data.error) throw new Error(data.error);
+
+            const sortedDoctors = buildStats(data.doctors, data.researches, 'main_research', 'other_research');
+            const sortedStaffs = buildStats(data.staffs, data.researches, 'main_staff', 'other_staff');
+
+            renderSummaryTable('doctor-tbody', sortedDoctors, TABLE_THEMES.doctor);
+            renderSummaryTable('staff-tbody', sortedStaffs, TABLE_THEMES.staff);
+
+            toggleDisplay('loading-spinner', false);
+            toggleDisplay('summary-content', true);
+        } catch (e) {
+            toggleDisplay('loading-spinner', false);
+            $('error-box').innerText = `เกิดข้อผิดพลาดในการโหลดข้อมูล: ${e.message}`;
+            toggleDisplay('error-box', true);
+            Swal.fire('Error', e.message, 'error');
+        }
+    }
+
+    window.addEventListener('load', loadSummary);
 </script>
 </body>
 </html>
+
