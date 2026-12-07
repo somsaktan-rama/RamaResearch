@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Research Rama Tracker v2.40</title>
-    
+    <title>Research Rama Tracker v2.50</title>
+
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0d6efd">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,12 +18,11 @@
     <style>
         body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         .step-card { border-left: 4px solid #0d6efd; margin-bottom: 15px; transition: 0.3s; }
-        .step-locked { opacity: 0.5; pointer-events: none; border-left: 4px solid #6c757d; background-color:#f1f3f5 !important; }
+        .step-locked { opacity: 0.5; pointer-events: none; border-left: 4px solid #6c757d; background-color: #f1f3f5 !important; }
         .condition-wait { border-left: 4px solid #ffc107 !important; background-color: #fffbeb !important; }
         .tag-item { display: inline-block; background: #e9ecef; border: 1px solid #dee2e6; border-radius: 15px; padding: 2px 10px; margin: 2px; font-size: 0.85rem; }
         .tag-remove { margin-left: 5px; cursor: pointer; color: #dc3545; font-weight: bold; }
-        
-        /* Dashboard Styles */
+
         .dashboard-card { border: none; border-radius: 12px; transition: transform 0.2s, box-shadow 0.2s; }
         .dashboard-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.08) !important; }
         .role-title { font-size: 0.8rem; color: #6c757d; font-weight: bold; margin-bottom: 2px; text-transform: uppercase; }
@@ -40,8 +39,9 @@
 <body>
 
 <div class="container py-4">
-    <h3 class="text-center mb-4 text-primary fw-bold">ติดตามงานวิจัยผิวหนัง รามาธิบดี 2.38</h3>
+    <h3 class="text-center mb-4 text-primary fw-bold">ติดตามงานวิจัยผิวหนัง รามาธิบดี v2.50</h3>
 
+    <!-- 1. ส่วนล็อกอิน -->
     <div id="login-section" class="card shadow-sm p-4 mx-auto" style="max-width: 400px;">
         <div class="text-center mb-3">
             <span id="login-status" class="text-warning fw-bold">กำลังเชื่อมต่อระบบ LINE...</span>
@@ -63,18 +63,20 @@
         </div>
     </div>
 
+    <!-- 2. ส่วนแอปพลิเคชัน -->
     <div id="app-section" style="display:none;">
         <div class="alert alert-info py-2 mb-4 shadow-sm d-flex justify-content-between align-items-center flex-wrap gap-2">
             <span>👤 <span id="display-username" class="fw-bold text-primary"></span></span>
-        <div class="text-end">
-            <span id="role-badge" class="badge bg-secondary shadow-sm me-2" style="display:none; font-size: 0.8rem;">ตรวจสอบสิทธิ์...</span>
-            <a href="readme.html" target="_blank" class="btn btn-sm btn-outline-info bg-white fw-bold shadow-sm me-1">📖 คู่มือ (README)</a>
-            <button class="btn btn-sm btn-success fw-bold shadow-sm me-1" onclick="openDashboard()">📊 Dashboard</button>
-            <button class="btn btn-sm btn-outline-primary bg-white me-1" onclick="fetchInitialData()">🔄 รีเฟรช</button>
-            <button class="btn btn-sm btn-outline-danger bg-white" onclick="location.reload()">🚪 ออก</button>
-        </div>
+            <div class="text-end">
+                <span id="role-badge" class="badge bg-secondary shadow-sm me-2" style="display:none; font-size: 0.8rem;">ตรวจสอบสิทธิ์...</span>
+                <a href="readme.html" target="_blank" class="btn btn-sm btn-outline-info bg-white fw-bold shadow-sm me-1">📖 คู่มือ (README)</a>
+                <button class="btn btn-sm btn-success fw-bold shadow-sm me-1" onclick="toggleDashboard(true)">📊 Dashboard</button>
+                <button class="btn btn-sm btn-outline-primary bg-white me-1" onclick="fetchInitialData()">🔄 รีเฟรช</button>
+                <button class="btn btn-sm btn-outline-danger bg-white" onclick="location.reload()">🚪 ออก</button>
+            </div>
         </div>
 
+        <!-- หน้าจัดการงานวิจัย -->
         <div id="main-view">
             <div class="mb-3">
                 <label class="form-label fw-bold">เลือกงานวิจัย (เรียงตามความสำคัญ 🚩)</label>
@@ -93,16 +95,14 @@
                             <div id="ec_reminder_text" class="small fw-bold"></div>
                         </div>
                         <div id="mr_name_display" class="text-success small mt-2 fw-bold" style="display:none;"></div>
-                        
-                        <!-- เริ่มต้น: ส่วนของ MS สำหรับเปลี่ยนตัว MR -->
+
                         <div id="mr_select_section" class="mt-2 p-2 bg-white border border-success rounded shadow-sm" style="display:none;">
                             <label class="form-label fw-bold text-success small">👨‍⚕️ ผู้วิจัยหลัก (Main Research)</label>
                             <select id="ramaID_MR" class="form-select form-select-sm border-success"></select>
                             <div class="text-muted small mt-1">✨ เฉพาะอาจารย์ที่ปรึกษา (MS) ที่สามารถเปลี่ยนผู้วิจัยหลักได้</div>
                         </div>
-                        <!-- สิ้นสุด: ส่วนของ MS สำหรับเปลี่ยนตัว MR -->
                     </div>
-                    
+
                     <div class="mb-3 mt-3">
                         <label class="form-label fw-bold text-secondary small">ทีมวิจัย (Other Research - แพทย์)</label>
                         <div id="other_research_list" class="mb-2 p-2 border rounded bg-white" style="min-height: 40px;"></div>
@@ -142,12 +142,13 @@
             </form>
         </div>
 
-<div id="dashboard-view" style="display:none;">
+        <!-- หน้า Dashboard -->
+        <div id="dashboard-view" style="display:none;">
             <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
                 <h4 class="text-primary fw-bold mb-0">📊 ภาพรวมงานวิจัย (Dashboard)</h4>
-                <button class="btn btn-outline-secondary shadow-sm" onclick="closeDashboard()">🔙 กลับไปหน้าจัดการ</button>
+                <button class="btn btn-outline-secondary shadow-sm" onclick="toggleDashboard(false)">🔙 กลับไปหน้าจัดการ</button>
             </div>
-            
+
             <div class="card p-3 mb-4 shadow-sm bg-white border-0 rounded-3">
                 <div class="row g-3">
                     <div class="col-md-5">
@@ -175,92 +176,127 @@
 <script>
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbyPuWxqyYQ7ulh0Dyb-fgc29FbtYfoSHtu9MgN-Rih9PKKshHDuiDncC6qZJe6OoGU/exec';
     const LIFF_ID = '2009730964-NicRUF0I';
-    
-    let currentUser = { id: '', ip: '', line_uid: '', line_displayname: '' };
-    let masterData = {};
-    let currentData = { other_research: [], other_staff: [] }; 
-    let isViewer = false; 
-    let pendingFiles = {}; 
-    let currentPerms = {}; 
-    
+
+    const MS_EDITABLE_STEPS = ['EC_approve', 'manu_accept', 'presentation'];
+    const UPDATE_TIME_STEPS = ['protocol_draft', 'EC_approve', 'manu_draft', 'manu_accept'];
+
     const progressSteps = [
-        { key: 'protocol_draft', label: 'Protocol Draft', role: 'MR', hasFile: 'draft_link' },
+        { key: 'protocol_draft', label: 'Protocol Draft', role: 'MR', hasFile: 'draft_link', dashLabel: 'Protocol' },
         { key: 'MS_protocol_draft', label: 'MS Protocol Draft', role: 'MS' },
-        { key: 'EC_subm', label: 'EC Submission', role: 'MR' },
+        { key: 'EC_subm', label: 'EC Submission', role: 'MR', dashLabel: 'EC Subm' },
         { key: 'MS_EC_subm', label: 'MS EC Submission', role: 'MS' },
-        { key: 'EC_correct', label: 'EC Correction', role: 'MR' },
+        { key: 'EC_correct', label: 'EC Correction', role: 'MR', dashLabel: 'EC Cor' },
         { key: 'MS_EC_correct', label: 'MS EC Correction', role: 'MS' },
-        { key: 'EC_approve', label: 'EC Approve', role: 'MR', hasFile: 'EC_link', needsDates: true }, 
+        { key: 'EC_approve', label: 'EC Approve', role: 'MR', hasFile: 'EC_link', needsDates: true, dashLabel: 'EC Appr' },
         { key: 'MS_EC_approve', label: 'MS EC Approve', role: 'MS' },
-        { key: 'data_collect', label: 'Data Collect', role: 'MR' },
-        { key: 'data_analysis', label: 'Data Analysis', role: 'MR' },
-        { key: 'presentation', label: 'Presentation (งานประชุม/สถานที่/วันเวลา)', role: 'MR', needsText: true }, 
-        { key: 'manu_draft', label: 'Manuscript Draft', role: 'MR', hasFile: 'manu_draft_link' },
+        { key: 'data_collect', label: 'Data Collect', role: 'MR', dashLabel: 'Data Col' },
+        { key: 'data_analysis', label: 'Data Analysis', role: 'MR', dashLabel: 'Data Ana' },
+        { key: 'presentation', label: 'Presentation (งานประชุม/สถานที่/วันเวลา)', role: 'MR', needsText: true, dashLabel: 'Present' },
+        { key: 'manu_draft', label: 'Manuscript Draft', role: 'MR', hasFile: 'manu_draft_link', dashLabel: 'Manu Dft' },
         { key: 'MS_manu_draft', label: 'MS Manuscript Draft', role: 'MS' },
-        { key: 'manu_submis', label: 'Manuscript Submission', role: 'MR' },
+        { key: 'manu_submis', label: 'Manuscript Submission', role: 'MR', dashLabel: 'Manu Sub' },
         { key: 'MS_manu_submis', label: 'MS Manuscript Submission', role: 'MS' },
-        { key: 'manu_revise', label: 'Manuscript Revise', role: 'MR' },
+        { key: 'manu_revise', label: 'Manuscript Revise', role: 'MR', dashLabel: 'Manu Rev' },
         { key: 'MS_manu_revise', label: 'MS Manuscript Revise', role: 'MS' },
-        { key: 'manu_accept', label: 'Manuscript Accept', role: 'MR', hasFile: 'manu_link' }, 
+        { key: 'manu_accept', label: 'Manuscript Accept', role: 'MR', hasFile: 'manu_link', dashLabel: 'Manu Acc' },
         { key: 'MS_manu_accept', label: 'MS Final Accept', role: 'MS' }
     ];
 
-    const dashboardSteps = [
-        { key: 'protocol_draft', label: 'Protocol' },
-        { key: 'EC_subm', label: 'EC Subm' },
-        { key: 'EC_correct', label: 'EC Cor' },
-        { key: 'EC_approve', label: 'EC Appr' },
-        { key: 'data_collect', label: 'Data Col' },
-        { key: 'data_analysis', label: 'Data Ana' },
-        { key: 'presentation', label: 'Present' }, 
-        { key: 'manu_draft', label: 'Manu Dft' },
-        { key: 'manu_submis', label: 'Manu Sub' },
-        { key: 'manu_revise', label: 'Manu Rev' },
-        { key: 'manu_accept', label: 'Manu Acc' }
-    ];
+    // สร้างรายการ Dashboard steps จาก progressSteps โดยตรง ไม่ต้องประกาศซ้ำ
+    const dashboardSteps = progressSteps.filter(s => s.dashLabel);
 
-    window.onload = async () => { 
+    let currentUser = { id: '', line_uid: '', line_displayname: '' };
+    let masterData = {};
+    let currentData = { other_research: [], other_staff: [] };
+    let isViewer = false;
+    let pendingFiles = {};
+    let currentPerms = {};
+    let globalActiveDashboardData = [];
+    let globalDoctorsList = [];
+
+    // ==========================================
+    // Initialization & PWA
+    // ==========================================
+    window.addEventListener('load', async () => {
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(err => console.log('SW failed:', err));
+        }
+
+        const statusEl = document.getElementById('login-status');
         try {
             await liff.init({ liffId: LIFF_ID });
             if (liff.isLoggedIn()) {
                 const profile = await liff.getProfile();
                 currentUser.line_uid = profile.userId;
-                currentUser.line_displayname = profile.displayName; 
-                document.getElementById('login-status').innerText = `✅ เชื่อมต่อ LINE: ${currentUser.line_displayname}`;
-                document.getElementById('login-status').className = "text-success fw-bold";
+                currentUser.line_displayname = profile.displayName;
+                statusEl.innerText = `✅ เชื่อมต่อ LINE: ${currentUser.line_displayname}`;
+                statusEl.className = 'text-success fw-bold';
             } else {
-                document.getElementById('login-status').innerText = "✅ พร้อมใช้งาน (เบราว์เซอร์)";
-                document.getElementById('login-status').className = "text-primary fw-bold";
+                statusEl.innerText = '✅ พร้อมใช้งาน (เบราว์เซอร์)';
+                statusEl.className = 'text-primary fw-bold';
             }
         } catch (e) {
-            document.getElementById('login-status').innerText = "✅ พร้อมใช้งาน";
-            document.getElementById('login-status').className = "text-secondary fw-bold";
+            statusEl.innerText = '✅ พร้อมใช้งาน';
+            statusEl.className = 'text-secondary fw-bold';
         } finally {
             document.getElementById('login-btn').disabled = false;
         }
-    };
+    });
+
+    // ==========================================
+    // Shared Utilities
+    // ==========================================
+    const $ = id => document.getElementById(id);
+    const toggleDisplay = (id, show, mode = 'block') => { $(id).style.display = show ? mode : 'none'; };
+
+    function normalizeID(id) {
+        return (id || '').toString().trim().replace(/^0+/, '') || '0';
+    }
 
     function isSameID(id1, id2) {
-        const c1 = (id1 || '').toString().replace(/^0+/, '') || '0';
-        const c2 = (id2 || '').toString().replace(/^0+/, '') || '0';
-        return c1 === c2;
+        return normalizeID(id1) === normalizeID(id2);
     }
 
     function getSafeData(obj, key) {
-        if (!key) return null;
-        if (obj[key] !== undefined && obj[key] !== "") return obj[key];
+        if (!obj || !key) return '';
+        if (obj[key] !== undefined && obj[key] !== '') return obj[key];
         const foundKey = Object.keys(obj).find(k => k.toLowerCase() === key.toLowerCase());
-        return foundKey ? obj[foundKey] : null;
+        return foundKey ? (obj[foundKey] ?? '') : '';
+    }
+
+    function splitLines(raw) {
+        return raw ? String(raw).split('\n').map(s => s.trim()).filter(Boolean) : [];
+    }
+
+    function formatList(rawString) {
+        const items = splitLines(rawString);
+        return items.length ? items.join('<br>') : '<span class="text-muted small">-</span>';
+    }
+
+    function populateSelect(selectId, items, defaultLabel, extraHtml = '') {
+        let html = `<option value="">${defaultLabel}</option>`;
+        items.forEach(item => {
+            html += `<option value="${item.value}">${item.label}</option>`;
+        });
+        $(selectId).innerHTML = html + extraHtml;
+    }
+
+    function setSelectValueSafely(selectEl, value, fallbackLabel) {
+        if (value && !Array.from(selectEl.options).some(opt => opt.value === value)) {
+            selectEl.add(new Option(fallbackLabel || value, value));
+        }
+        selectEl.value = value || '';
     }
 
     function generateECTag(expireDateStr) {
-        if (!expireDateStr || expireDateStr.trim() === '') return '';
+        if (!expireDateStr || !expireDateStr.trim()) return '';
         const expireDate = new Date(expireDateStr);
         if (isNaN(expireDate.getTime())) return '';
+
         const today = new Date();
-        today.setHours(0, 0, 0, 0); 
+        today.setHours(0, 0, 0, 0);
         expireDate.setHours(0, 0, 0, 0);
-        const diffDays = Math.ceil((expireDate - today) / (1000 * 60 * 60 * 24)); 
+        const diffDays = Math.ceil((expireDate - today) / (1000 * 60 * 60 * 24));
 
         if (diffDays < 0) return `<span class="badge bg-danger blink-alert shadow-sm ms-2">⚠️ EC หมดอายุแล้ว (${Math.abs(diffDays)} วัน)</span>`;
         if (diffDays <= 30) return `<span class="badge bg-danger shadow-sm ms-2">⚠️ เหลือ ${diffDays} วัน</span>`;
@@ -268,287 +304,278 @@
         return `<span class="badge bg-success shadow-sm ms-2">✅ เหลือ ${diffDays} วัน</span>`;
     }
 
+    // ฟังก์ชันกลาง: วิเคราะห์สิทธิ์ คิวงาน (🚩) และคะแนนความคืบหน้า ใช้ร่วมกันทั้ง Dropdown และ Dashboard
+    function enrichResearchStatus(res, withScore = false) {
+        res.isMR = isSameID(currentUser.id, getSafeData(res, 'ramaID_MR'));
+        res.isMS = isSameID(currentUser.id, getSafeData(res, 'ramaID_MS'));
+        res.isPrimaryRole = res.isMR || res.isMS;
+        res.isMyActionRequired = false;
+        res.actionableLabel = '';
+
+        if (withScore) {
+            res.score = dashboardSteps.reduce((acc, s) => acc + (getSafeData(res, s.key) ? 1 : 0), 0);
+        }
+
+        if (res.isPrimaryRole) {
+            for (const step of progressSteps) {
+                const val = getSafeData(res, step.key);
+                if (!val) {
+                    const isMyStrictRole = (step.role === 'MR' && res.isMR) || (step.role === 'MS' && res.isMS);
+                    if (isMyStrictRole) {
+                        res.isMyActionRequired = true;
+                        res.actionableLabel = step.label;
+                    }
+                    break;
+                }
+            }
+        }
+        return res;
+    }
+
+    function sortResearches(list, byScore = false) {
+        return list.sort((a, b) => {
+            if (a.isMyActionRequired !== b.isMyActionRequired) return a.isMyActionRequired ? -1 : 1;
+            if (a.isPrimaryRole !== b.isPrimaryRole) return a.isPrimaryRole ? -1 : 1;
+            return byScore ? (b.score - a.score) : 0;
+        });
+    }
+
+    // ==========================================
+    // Auth & Data Loading
+    // ==========================================
     function login() {
-        let id = document.getElementById('login-ramaid').value.trim();
-        if (!id) return Swal.fire('แจ้งเตือน', 'กรุณาระบุ Rama ID', 'warning');
-        id = id.replace(/^0+/, '') || "0"; 
-        currentUser.id = id;
+        const rawId = $('login-ramaid').value.trim();
+        if (!rawId) return Swal.fire('แจ้งเตือน', 'กรุณาระบุ Rama ID', 'warning');
+        currentUser.id = normalizeID(rawId);
         fetchInitialData();
     }
 
-    function fetchInitialData() {
+    async function fetchInitialData() {
         Swal.fire({ title: 'กำลังโหลดข้อมูล...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-        const safeUid = currentUser.line_uid || '';
-        const safeDName = encodeURIComponent(currentUser.line_displayname || '');
-        
-        fetch(`${GAS_URL}?action=getInitialData&ramaID=${currentUser.id}&lineUid=${safeUid}&lineDisplayName=${safeDName}`)
-            .then(res => res.json())
-            .then(data => {
-                if (data.requireLineLogin) {
-                    Swal.fire({ title: '🔒 ยืนยันตัวตน', text: data.message, icon: 'warning', showCancelButton: true, confirmButtonText: 'ล็อกอินด้วย LINE', confirmButtonColor: '#06C755' }).then((result) => { if (result.isConfirmed) liff.login(); });
-                    return; 
-                }
-                if(data.error) return Swal.fire('Error', data.error, 'error');
-                if(data.currentUserName === "ไม่พบชื่อในระบบ") return Swal.fire('ไม่อนุญาต', 'ไม่พบรหัสนี้ในฐานข้อมูล', 'warning');
-                
-                document.getElementById('display-username').innerText = data.currentUserName;
-                masterData = data;
+        const params = new URLSearchParams({
+            action: 'getInitialData',
+            ramaID: currentUser.id,
+            lineUid: currentUser.line_uid || '',
+            lineDisplayName: currentUser.line_displayname || ''
+        });
 
-                data.researches.forEach(res => {
-                    const dbMR = getSafeData(res, 'ramaID_MR');
-                    const dbMS = getSafeData(res, 'ramaID_MS');
-                    const myName = (data.currentUserName || "").trim();
-                    const rawOR = getSafeData(res, 'other_research') || "";
-                    const rawOS = getSafeData(res, 'other_staff') || "";
+        try {
+            const data = await (await fetch(`${GAS_URL}?${params}`)).json();
 
-                    res.isMR = isSameID(currentUser.id, dbMR);
-                    res.isMS = isSameID(currentUser.id, dbMS);
-                    res.isOR = rawOR.includes(myName);
-                    res.isOS = rawOS.includes(myName);
-
-                    res.isMyActionRequired = false;
-
-                    if (res.isMR || res.isMS) {
-                        let prevOk = true;
-                        for (let i = 0; i < progressSteps.length; i++) {
-                            let step = progressSteps[i];
-                            let val = getSafeData(res, step.key);
-                            
-                            let isMyStrictRole = (step.role === 'MR' && res.isMR) || (step.role === 'MS' && res.isMS);
-
-                            if (!val) {
-                                if (prevOk && isMyStrictRole) {
-                                    res.isMyActionRequired = true;
-                                    res.actionableLabel = step.label;
-                                }
-                                break;
-                            }
-                        }
-                    }
+            if (data.requireLineLogin) {
+                const res = await Swal.fire({
+                    title: '🔒 ยืนยันตัวตน',
+                    text: data.message,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'ล็อกอินด้วย LINE',
+                    confirmButtonColor: '#06C755'
                 });
+                if (res.isConfirmed) liff.login();
+                return;
+            }
+            if (data.error) return Swal.fire('Error', data.error, 'error');
+            if (data.currentUserName === 'ไม่พบชื่อในระบบ') return Swal.fire('ไม่อนุญาต', 'ไม่พบรหัสนี้ในฐานข้อมูล', 'warning');
 
-                data.researches.sort((a, b) => {
-                    if (a.isMyActionRequired && !b.isMyActionRequired) return -1;
-                    if (!a.isMyActionRequired && b.isMyActionRequired) return 1;
-                    const aPrimary = a.isMR || a.isMS;
-                    const bPrimary = b.isMR || b.isMS;
-                    if (aPrimary && !bPrimary) return -1;
-                    if (!aPrimary && bPrimary) return 1;
-                    return 0; 
-                });
+            $('display-username').innerText = data.currentUserName;
+            masterData = data;
 
-                let html = '<option value="">-- เลือกงานวิจัย --</option>';
-                data.researches.forEach(r => {
-                    const flagHtml = r.isMyActionRequired ? '🚩 ' : '';
-                    const roleTag = (r.isMR || r.isMS) ? '' : ' [ผู้ร่วมวิจัย]';
-                    html += `<option value="${r.rowIndex}">${flagHtml}${r.Title || 'ไม่ระบุชื่อ'} ${roleTag}</option>`;
-                });
-                html += `<option value="new" class="text-primary fw-bold">+ สร้างงานวิจัยใหม่</option>`;
-                document.getElementById('research-selector').innerHTML = html;
-                
-                let msHTML = '<option value="">-- เลือกอาจารย์ที่ปรึกษา --</option>';
-                data.mainStaffs.forEach(s => msHTML += `<option value="${s.id}">${s.name}</option>`);
-                document.getElementById('ramaID_MS').innerHTML = msHTML;
+            data.researches.forEach(res => enrichResearchStatus(res, false));
+            sortResearches(data.researches, false);
 
-                // === โค้ดที่ต้องเพิ่ม: ดึงรายชื่อแพทย์ใส่ช่องเปลี่ยน MR ===
-                let mrHTML = '<option value="">-- เลือกผู้วิจัยหลัก --</option>';
-                data.doctors.forEach(d => mrHTML += `<option value="${d.id}">${d.name}</option>`);
-                document.getElementById('ramaID_MR').innerHTML = mrHTML;
+            populateSelect(
+                'research-selector',
+                data.researches.map(r => ({
+                    value: r.rowIndex,
+                    label: `${r.isMyActionRequired ? '🚩 ' : ''}${r.Title || 'ไม่ระบุชื่อ'}${r.isPrimaryRole ? '' : ' [ผู้ร่วมวิจัย]'}`
+                })),
+                '-- เลือกงานวิจัย --',
+                '<option value="new" class="text-primary fw-bold">+ สร้างงานวิจัยใหม่</option>'
+            );
 
-                document.getElementById('login-section').style.display = 'none';
-                document.getElementById('app-section').style.display = 'block';
-                
-                // 🌟 ปิดฟอร์มและล้างข้อมูลเก่าออกจากหน้าจอทันทีเมื่อ Refresh 🌟
-                closeForm();
+            populateSelect('ramaID_MS', data.mainStaffs.map(s => ({ value: s.id, label: s.name })), '-- เลือกอาจารย์ที่ปรึกษา --');
+            populateSelect('ramaID_MR', data.doctors.map(d => ({ value: d.id, label: d.name })), '-- เลือกผู้วิจัยหลัก --');
 
-                Swal.close();
-            }).catch(e => Swal.fire('Error', 'เชื่อมต่อล้มเหลว', 'error'));
+            toggleDisplay('login-section', false);
+            toggleDisplay('app-section', true);
+            closeForm();
+            Swal.close();
+        } catch (e) {
+            Swal.fire('Error', 'เชื่อมต่อล้มเหลว', 'error');
+        }
     }
 
     function closeForm() {
-        document.getElementById('research-form').style.display = 'none';
-        document.getElementById('research-selector').value = '';
-        document.getElementById('role-badge').style.display = 'none';
+        toggleDisplay('research-form', false);
+        $('research-selector').value = '';
+        toggleDisplay('role-badge', false);
     }
 
+    // ==========================================
+    // Team Picker & Tags
+    // ==========================================
     function openPicker(type) {
-        if(isViewer) return; 
-        const isDoctor = (type === 'doctor');
+        if (isViewer) return;
+        const isDoctor = type === 'doctor';
         const fullList = isDoctor ? masterData.doctors : masterData.otherStaffs;
-        const currentField = isDoctor ? 'other_research' : 'other_staff';
-        const alreadySelected = currentData[currentField] || [];
-        // ตรวจสอบว่าถ้า MS มีการเปลี่ยน MR อยู่บนหน้าจอ ให้ใช้ค่าใหม่เพื่อดักการเลือกชื่อซ้ำในทีมวิจัย
-        const mrSelect = document.getElementById('ramaID_MR');
-        const mrID = (!mrSelect.disabled && mrSelect.offsetParent !== null) ? mrSelect.value : getSafeData(currentData, 'ramaID_MR');
+        const field = isDoctor ? 'other_research' : 'other_staff';
+        const alreadySelected = currentData[field] || [];
 
-        const filteredList = fullList.filter(item => {
-            if (isDoctor && isSameID(item.id, mrID)) return false;
-            if (!isDoctor && isSameID(item.id, msID)) return false;
-            return true;
-        });
+        const mrSelect = $('ramaID_MR');
+        const mrID = (!mrSelect.disabled && mrSelect.offsetParent !== null)
+            ? mrSelect.value
+            : getSafeData(currentData, 'ramaID_MR');
+        const msID = $('ramaID_MS').value;
 
-        let optionsHTML = `<div class="text-start" style="max-height: 300px; overflow-y: auto;">`;
-        filteredList.forEach(item => {
-            const checked = alreadySelected.includes(item.name) ? 'checked' : '';
-            optionsHTML += `<div class="form-check mb-2"><input class="form-check-input" type="checkbox" value="${item.name}" id="chk_${item.id}" ${checked}> <label class="form-check-label" for="chk_${item.id}">${item.name}</label></div>`;
-        });
-        optionsHTML += `</div>`;
+        const filteredList = fullList.filter(item =>
+            isDoctor ? !isSameID(item.id, mrID) : !isSameID(item.id, msID)
+        );
 
-        Swal.fire({ title: 'เลือกรายชื่อ', html: optionsHTML, showCancelButton: true, confirmButtonText: 'ตกลง' }).then((result) => {
-            if (result.isConfirmed) {
-                const selected = [];
-                document.querySelectorAll('.form-check-input:checked').forEach(cb => selected.push(cb.value));
-                currentData[currentField] = selected;
-                updateTagDisplay(type);
-            }
-        });
+        const optionsHTML = `<div class="text-start" style="max-height: 300px; overflow-y: auto;">${
+            filteredList.map(item => `
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" value="${item.name}" id="chk_${item.id}" ${alreadySelected.includes(item.name) ? 'checked' : ''}>
+                    <label class="form-check-label" for="chk_${item.id}">${item.name}</label>
+                </div>`).join('')
+        }</div>`;
+
+        Swal.fire({ title: 'เลือกรายชื่อ', html: optionsHTML, showCancelButton: true, confirmButtonText: 'ตกลง' })
+            .then(result => {
+                if (result.isConfirmed) {
+                    currentData[field] = Array.from(document.querySelectorAll('.form-check-input:checked')).map(cb => cb.value);
+                    updateTagDisplay(type);
+                }
+            });
     }
 
     function updateTagDisplay(type) {
-        const field = (type === 'doctor') ? 'other_research' : 'other_staff';
-        const container = document.getElementById(field + '_list');
-        const data = currentData[field] || [];
-        if (data.length === 0) { container.innerHTML = '<span class="text-muted small">ยังไม่ระบุ</span>'; return; }
-        container.innerHTML = data.map((name, index) => `<span class="tag-item">${name} ${!isViewer ? `<span class="tag-remove" onclick="removeTag('${type}', ${index})">×</span>` : ''}</span>`).join('');
+        const field = type === 'doctor' ? 'other_research' : 'other_staff';
+        const container = $(`${field}_list`);
+        const list = currentData[field] || [];
+
+        if (!list.length) {
+            container.innerHTML = '<span class="text-muted small">ยังไม่ระบุ</span>';
+            return;
+        }
+        container.innerHTML = list.map((name, idx) =>
+            `<span class="tag-item">${name}${!isViewer ? `<span class="tag-remove" onclick="removeTag('${type}', ${idx})">×</span>` : ''}</span>`
+        ).join('');
     }
 
     function removeTag(type, index) {
-        if(isViewer) return;
+        if (isViewer) return;
         currentData[type === 'doctor' ? 'other_research' : 'other_staff'].splice(index, 1);
         updateTagDisplay(type);
     }
 
     function handleFileSelect(key, inputId) {
-        const input = document.getElementById(inputId);
+        const input = $(inputId);
         if (input && input.files.length > 0) {
             const reader = new FileReader();
             reader.onload = () => { pendingFiles[key] = reader.result; checkConditions(); };
             reader.readAsDataURL(input.files[0]);
-        } else { delete pendingFiles[key]; checkConditions(); }
+        } else {
+            delete pendingFiles[key];
+            checkConditions();
+        }
     }
 
+    // ==========================================
+    // Form Loading & Progress Rendering
+    // ==========================================
     function loadResearch(val) {
-        const form = document.getElementById('research-form');
-        pendingFiles = {}; 
-        if (!val) { closeForm(); return; }
-        form.style.display = 'block';
+        pendingFiles = {};
+        if (!val) return closeForm();
+        toggleDisplay('research-form', true);
 
-    if (val === 'new') {
-            currentData = { ramaID_MR: currentUser.id, other_research: [], other_staff: [] };
-            form.reset();
-            currentData.main_research = masterData.currentUserName;
-            document.getElementById('mr_name_display').innerText = `👨‍⚕️ ผู้วิจัยหลัก: ${currentData.main_research}`;
-            document.getElementById('mr_name_display').style.display = 'block';
-            
-            // === โค้ดที่ต้องเพิ่ม ===
-            document.getElementById('mr_select_section').style.display = 'none';
-            document.getElementById('ramaID_MR').disabled = true;
-            
-            document.getElementById('existing_draft_link').style.display = 'none';
-            document.getElementById('ec_reminder_section').style.display = 'none';
-            
+        const mrSelect = $('ramaID_MR');
+        const msSelect = $('ramaID_MS');
+        const titleEl = $('Title');
+
+        if (val === 'new') {
+            currentData = { ramaID_MR: currentUser.id, main_research: masterData.currentUserName, other_research: [], other_staff: [] };
+            $('research-form').reset();
+
+            $('mr_name_display').innerText = `👨‍⚕️ ผู้วิจัยหลัก: ${currentData.main_research}`;
+            toggleDisplay('mr_name_display', true);
+            toggleDisplay('mr_select_section', false);
+            toggleDisplay('existing_draft_link', false);
+            toggleDisplay('ec_reminder_section', false);
+            toggleDisplay('ms_locked_text', false);
+
+            mrSelect.disabled = true;
+            titleEl.readOnly = false;
+            msSelect.disabled = false;
+
             currentPerms = { isMR: true, isMS: false, isOR: false, isOS: false, isStaffGroup: false, canViewAllFiles: true };
             isViewer = false;
-
-            document.getElementById('Title').readOnly = false;
-            document.getElementById('ramaID_MS').disabled = false;
-            document.getElementById('ms_locked_text').style.display = 'none';
-
         } else {
             const res = masterData.researches.find(r => r.rowIndex == val);
-            currentData = { ...res };
-            const rawOR = getSafeData(res, 'other_research');
-            const rawOS = getSafeData(res, 'other_staff');
-            currentData.other_research = rawOR ? String(rawOR).split('\n').filter(n => n) : [];
-            currentData.other_staff = rawOS ? String(rawOS).split('\n').filter(n => n) : [];
-            
+            currentData = {
+                ...res,
+                other_research: splitLines(getSafeData(res, 'other_research')),
+                other_staff: splitLines(getSafeData(res, 'other_staff'))
+            };
+
             const dbMR = getSafeData(currentData, 'ramaID_MR');
             const dbMS = getSafeData(currentData, 'ramaID_MS');
-            const myName = (masterData.currentUserName || "").trim();
-            currentPerms.isMR = isSameID(currentUser.id, dbMR);
-            currentPerms.isMS = isSameID(currentUser.id, dbMS);
-            currentPerms.isOS = currentData.other_staff.some(n => n.trim() === myName);
-            currentPerms.isOR = currentData.other_research.some(n => n.trim() === myName);
-            currentPerms.isStaffGroup = (masterData.otherStaffs || []).some(s => isSameID(s.id, currentUser.id));
+            const myName = (masterData.currentUserName || '').trim();
+
+            currentPerms = {
+                isMR: isSameID(currentUser.id, dbMR),
+                isMS: isSameID(currentUser.id, dbMS),
+                isOS: currentData.other_staff.includes(myName),
+                isOR: currentData.other_research.includes(myName),
+                isStaffGroup: (masterData.otherStaffs || []).some(s => isSameID(s.id, currentUser.id))
+            };
             currentPerms.canViewAllFiles = currentPerms.isMR || currentPerms.isMS || currentPerms.isOS || currentPerms.isStaffGroup;
             isViewer = !currentPerms.isMR && !currentPerms.isMS;
 
             const mrNameStr = getSafeData(res, 'main_research') || dbMR;
-            
-            // 🌟 เริ่มต้น: ลอจิกเปิด/ปิด Dropdown ให้ MS เปลี่ยนตัว MR
-            let mrSelect = document.getElementById('ramaID_MR');
-            let optionExistsMR = Array.from(mrSelect.options).some(opt => opt.value === dbMR);
-            if (!optionExistsMR && dbMR) {
-                mrSelect.add(new Option(mrNameStr, dbMR));
+            setSelectValueSafely(mrSelect, dbMR, mrNameStr);
+            setSelectValueSafely(msSelect, dbMS, getSafeData(res, 'main_staff') || dbMS);
+
+            // เฉพาะ MS ที่เปลี่ยนตัว MR ได้
+            toggleDisplay('mr_name_display', !currentPerms.isMS);
+            toggleDisplay('mr_select_section', currentPerms.isMS);
+            mrSelect.disabled = !currentPerms.isMS;
+            if (!currentPerms.isMS) $('mr_name_display').innerText = `👨‍⚕️ ผู้วิจัยหลัก: ${mrNameStr}`;
+
+            titleEl.value = getSafeData(res, 'Title');
+
+            const hasMSAction = progressSteps.some(s => s.role === 'MS' && getSafeData(res, s.key));
+            const canEditBasic = currentPerms.isMR && !hasMSAction;
+            titleEl.readOnly = !canEditBasic;
+            msSelect.disabled = !canEditBasic;
+            toggleDisplay('ms_locked_text', hasMSAction && currentPerms.isMR);
+
+            const draftLink = getSafeData(res, 'draft_link');
+            toggleDisplay('existing_draft_link', Boolean(draftLink));
+            if (draftLink) {
+                $('existing_draft_link').innerHTML = `<a href="${draftLink}" target="_blank" class="badge bg-primary text-decoration-none p-2 mt-1">🔍 ดู Draft Protocol</a>`;
             }
-            mrSelect.value = dbMR || '';
-
-            if (currentPerms.isMS) {
-                document.getElementById('mr_name_display').style.display = 'none';
-                document.getElementById('mr_select_section').style.display = 'block';
-                mrSelect.disabled = false;
-            } else {
-                document.getElementById('mr_name_display').innerText = `👨‍⚕️ ผู้วิจัยหลัก: ${mrNameStr}`;
-                document.getElementById('mr_name_display').style.display = 'block';
-                document.getElementById('mr_select_section').style.display = 'none';
-                mrSelect.disabled = true;
-            }
-            // 🌟 สิ้นสุด: ลอจิก MR
-            
-            document.getElementById('Title').value = getSafeData(res, 'Title') || '';
-
-            let msSelect = document.getElementById('ramaID_MS');
-            let optionExists = Array.from(msSelect.options).some(opt => opt.value === dbMS);
-            if (!optionExists && dbMS) {
-                msSelect.add(new Option(getSafeData(res, 'main_staff') || dbMS, dbMS));
-            }
-            msSelect.value = dbMS || '';
-
-            let hasMSAction = false;
-            progressSteps.forEach(s => {
-                if (s.role === 'MS' && getSafeData(res, s.key)) hasMSAction = true;
-            });
-
-            if (currentPerms.isMR && !hasMSAction) {
-                document.getElementById('Title').readOnly = false;
-                document.getElementById('ramaID_MS').disabled = false;
-                document.getElementById('ms_locked_text').style.display = 'none';
-            } else {
-                document.getElementById('Title').readOnly = true;
-                document.getElementById('ramaID_MS').disabled = true;
-                if (hasMSAction && currentPerms.isMR) {
-                    document.getElementById('ms_locked_text').style.display = 'block';
-                } else {
-                    document.getElementById('ms_locked_text').style.display = 'none';
-                }
-            }
-
-            const safeDraftLink = getSafeData(res, 'draft_link');
-            if(safeDraftLink) {
-                document.getElementById('existing_draft_link').innerHTML = `<a href="${safeDraftLink}" target="_blank" class="badge bg-primary text-decoration-none p-2 mt-1">🔍 ดู Draft Protocol</a>`;
-                document.getElementById('existing_draft_link').style.display = 'block';
-            } else { document.getElementById('existing_draft_link').style.display = 'none'; }
 
             const ecExpireDate = getSafeData(currentData, 'EC_expire_date');
-            const reminderSec = document.getElementById('ec_reminder_section');
+            toggleDisplay('ec_reminder_section', Boolean(ecExpireDate));
             if (ecExpireDate) {
-                reminderSec.style.display = 'block';
-                document.getElementById('ec_reminder_text').innerHTML = `วันหมดอายุ EC: ${ecExpireDate} ${generateECTag(ecExpireDate)}`;
-            } else { reminderSec.style.display = 'none'; }
+                $('ec_reminder_text').innerHTML = `วันหมดอายุ EC: ${ecExpireDate} ${generateECTag(ecExpireDate)}`;
+            }
         }
 
-        let badgeText = "Viewer"; let badgeClass = "bg-secondary";
-        if (currentPerms.isMR) { badgeText = "MR"; badgeClass = "bg-success"; }
-        else if (currentPerms.isMS) { badgeText = "MS"; badgeClass = "bg-primary"; }
-        else if (currentPerms.isStaffGroup) { badgeText = "Staff"; badgeClass = "bg-info text-dark"; }
+        const [badgeText, badgeClass] = currentPerms.isMR ? ['MR', 'bg-success']
+            : currentPerms.isMS ? ['MS', 'bg-primary']
+            : currentPerms.isStaffGroup ? ['Staff', 'bg-info text-dark']
+            : ['Viewer', 'bg-secondary'];
 
-        const badgeEl = document.getElementById('role-badge');
-        badgeEl.innerText = `🛡️ ${badgeText}`; badgeEl.className = `badge shadow-sm me-1 ${badgeClass}`; badgeEl.style.display = 'inline-block';
+        const badgeEl = $('role-badge');
+        badgeEl.innerText = `🛡️ ${badgeText}`;
+        badgeEl.className = `badge shadow-sm me-1 ${badgeClass}`;
+        toggleDisplay('role-badge', true, 'inline-block');
 
-        document.getElementById('save-btn').style.display = isViewer ? 'none' : 'block';
-        document.getElementById('btn_add_doctor').style.display = isViewer ? 'none' : 'inline-block';
-        document.getElementById('btn_add_staff').style.display = isViewer ? 'none' : 'inline-block';
-        document.getElementById('input_draft_wrap').style.display = isViewer ? 'none' : 'block'; 
+        toggleDisplay('save-btn', !isViewer);
+        toggleDisplay('btn_add_doctor', !isViewer, 'inline-block');
+        toggleDisplay('btn_add_staff', !isViewer, 'inline-block');
+        toggleDisplay('input_draft_wrap', !isViewer);
 
         updateTagDisplay('doctor');
         updateTagDisplay('staff');
@@ -556,337 +583,254 @@
     }
 
     function renderProgress() {
-        const container = document.getElementById('progress-container');
-        container.innerHTML = '';
+        const container = $('progress-container');
         let prevOk = true;
-        
-        progressSteps.forEach(step => {
+
+        container.innerHTML = progressSteps.map(step => {
             const val = getSafeData(currentData, step.key);
-            let isMyRole = (step.role === 'MR' && currentPerms.isMR) || (step.role === 'MS' && currentPerms.isMS);
-            
-            const msEditableSteps = ['EC_approve', 'manu_accept', 'presentation'];
-            if (currentPerms.isMS && msEditableSteps.includes(step.key)) isMyRole = true;
+            const isMyRole = (step.role === 'MR' && currentPerms.isMR)
+                || (step.role === 'MS' && currentPerms.isMS)
+                || (currentPerms.isMS && MS_EDITABLE_STEPS.includes(step.key));
 
-            let isActionLocked = (!prevOk || !isMyRole || isViewer);
-            let needsCondition = false;
-            if (prevOk && isMyRole && !isViewer) { if (step.hasFile || step.needsDates || step.needsText) needsCondition = true; }
-            if (val && isMyRole && !isViewer) isActionLocked = false; 
+            const canEdit = prevOk && isMyRole && !isViewer;
+            const needsCondition = canEdit && Boolean(step.hasFile || step.needsDates || step.needsText);
+            const isActionLocked = val ? !(isMyRole && !isViewer) : !canEdit;
 
-            let cardStyle = 'bg-white';
-            if (!val) {
-                if (needsCondition) cardStyle = 'condition-wait';
-                else if (isActionLocked) cardStyle = 'step-locked';
-            }
-
-            let displayBtnText = val ? `🔄 ${val}` : 'ลงเวลา';
-            if (val && step.needsText) displayBtnText = '🔄 อัปเดตข้อมูล';
+            const cardStyle = val ? 'bg-white' : (needsCondition ? 'condition-wait' : (isActionLocked ? 'step-locked' : 'bg-white'));
+            const displayBtnText = val ? (step.needsText ? '🔄 อัปเดตข้อมูล' : `🔄 ${val}`) : 'ลงเวลา';
             const btnClass = val ? 'btn-outline-success fw-bold' : 'btn-outline-primary';
 
-            let html = `
-                <div class="card p-2 step-card mb-2 ${cardStyle} shadow-sm border border-secondary border-opacity-25">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="fw-bold text-dark small">${step.label} <span class="badge bg-secondary">${step.role}</span></span>
-                        <button type="button" id="btn_${step.key}" data-needs-check="${needsCondition}" class="btn btn-sm ${btnClass}" 
-                            onclick="stamp('${step.key}')" ${isActionLocked ? 'disabled' : ''}>
-                            ${displayBtnText}
-                        </button>
-                    </div>`;
+            let bodyHtml = '';
 
-            if(step.hasFile && step.key !== 'protocol_draft' && prevOk && isMyRole && !isViewer) {
+            if (step.hasFile && step.key !== 'protocol_draft' && canEdit) {
                 const fileLabel = val ? 'แนบไฟล์ใหม่ (หากต้องการเขียนทับของเดิม)' : 'แนบไฟล์ PDF';
-                html += `<div class="mt-2"><label class="small text-muted fw-bold">${fileLabel}</label><input type="file" id="file_${step.key}" class="form-control form-control-sm border-secondary border-opacity-50" accept=".pdf" onchange="handleFileSelect('${step.key}', this.id)"></div>`;
+                bodyHtml += `<div class="mt-2"><label class="small text-muted fw-bold">${fileLabel}</label><input type="file" id="file_${step.key}" class="form-control form-control-sm border-secondary border-opacity-50" accept=".pdf" onchange="handleFileSelect('${step.key}', this.id)"></div>`;
             }
 
             const fileUrl = getSafeData(currentData, step.hasFile);
             if (val && fileUrl && (step.key === 'protocol_draft' || currentPerms.canViewAllFiles)) {
-                html += `<div class="mt-2"><a href="${fileUrl}" target="_blank" class="badge bg-primary text-decoration-none p-2 shadow-sm" style="pointer-events: auto;">🔍 ดูไฟล์</a></div>`;
+                bodyHtml += `<div class="mt-2"><a href="${fileUrl}" target="_blank" class="badge bg-primary text-decoration-none p-2 shadow-sm" style="pointer-events: auto;">🔍 ดูไฟล์</a></div>`;
             }
 
             if (step.needsDates && prevOk) {
-                const appDate = getSafeData(currentData, 'EC_approve_date') || '';
-                const expDate = getSafeData(currentData, 'EC_expire_date') || '';
-                if (isMyRole && !isViewer) {
-                    html += `
-                    <div class="mt-2 row gx-2 bg-light p-2 rounded border border-secondary border-opacity-25">
-                        <div class="col-6"><label class="small fw-bold">วันที่อนุมัติ</label><input type="date" id="date_${step.key}" class="form-control form-control-sm" value="${appDate}" onchange="checkConditions()"></div>
-                        <div class="col-6"><label class="small fw-bold">วันหมดอายุ</label><input type="date" id="expire_${step.key}" class="form-control form-control-sm" value="${expDate}" onchange="checkConditions()"></div>
-                    </div>`;
-                } else if (val) {
-                    html += `<div class="mt-2 small text-success">📅 อนุมัติ: ${appDate} | หมดอายุ: ${expDate}</div>`;
-                }
+                const appDate = getSafeData(currentData, 'EC_approve_date');
+                const expDate = getSafeData(currentData, 'EC_expire_date');
+                bodyHtml += canEdit
+                    ? `<div class="mt-2 row gx-2 bg-light p-2 rounded border border-secondary border-opacity-25">
+                           <div class="col-6"><label class="small fw-bold">วันที่อนุมัติ</label><input type="date" id="date_${step.key}" class="form-control form-control-sm" value="${appDate}" onchange="checkConditions()"></div>
+                           <div class="col-6"><label class="small fw-bold">วันหมดอายุ</label><input type="date" id="expire_${step.key}" class="form-control form-control-sm" value="${expDate}" onchange="checkConditions()"></div>
+                       </div>`
+                    : (val ? `<div class="mt-2 small text-success">📅 อนุมัติ: ${appDate} | หมดอายุ: ${expDate}</div>` : '');
             }
 
             if (step.needsText && prevOk) {
-                if (isMyRole && !isViewer) {
-                    html += `<div class="mt-2"><label class="small fw-bold">งานประชุม/สถานที่/วันเวลา</label><input type="text" id="text_${step.key}" class="form-control form-control-sm border-secondary border-opacity-50" placeholder="กรอกข้อมูล..." value="${val || ''}" oninput="checkConditions()"></div>`;
-                } else if (val) {
-                    html += `<div class="mt-2 small text-success">📝 ข้อมูล: <span class="text-dark">${val}</span></div>`;
-                }
+                bodyHtml += canEdit
+                    ? `<div class="mt-2"><label class="small fw-bold">งานประชุม/สถานที่/วันเวลา</label><input type="text" id="text_${step.key}" class="form-control form-control-sm border-secondary border-opacity-50" placeholder="กรอกข้อมูล..." value="${val}" oninput="checkConditions()"></div>`
+                    : (val ? `<div class="mt-2 small text-success">📝 ข้อมูล: <span class="text-dark">${val}</span></div>` : '');
             }
 
-            html += `</div>`;
-            container.innerHTML += html;
-            if (!val) prevOk = false; 
-        });
+            if (!val) prevOk = false;
+
+            return `
+                <div class="card p-2 step-card mb-2 ${cardStyle} shadow-sm border border-secondary border-opacity-25">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold text-dark small">${step.label} <span class="badge bg-secondary">${step.role}</span></span>
+                        <button type="button" id="btn_${step.key}" data-needs-check="${needsCondition}" class="btn btn-sm ${btnClass}"
+                            onclick="stamp('${step.key}')" ${isActionLocked ? 'disabled' : ''}>
+                            ${displayBtnText}
+                        </button>
+                    </div>
+                    ${bodyHtml}
+                </div>`;
+        }).join('');
+
         checkConditions();
     }
 
     function checkConditions() {
         if (isViewer) return;
         progressSteps.forEach(step => {
-            const btn = document.getElementById(`btn_${step.key}`);
-            if (btn && btn.getAttribute('data-needs-check') === 'true') {
-                let locked = false;
-                if (step.hasFile) {
-                    const hasNew = !!pendingFiles[step.key];
-                    const hasOld = getSafeData(currentData, step.hasFile);
-                    if (!hasNew && !hasOld) locked = true;
-                }
-                if (step.needsDates) {
-                    const d1 = document.getElementById(`date_${step.key}`);
-                    const d2 = document.getElementById(`expire_${step.key}`);
-                    if (!d1?.value || !d2?.value) locked = true;
-                }
-                if (step.needsText) {
-                    const txt = document.getElementById(`text_${step.key}`);
-                    if (!txt?.value.trim()) locked = true;
-                }
-                btn.disabled = locked;
-            }
+            const btn = $(`btn_${step.key}`);
+            if (!btn || btn.getAttribute('data-needs-check') !== 'true') return;
+
+            let locked = false;
+            if (step.hasFile && !pendingFiles[step.key] && !getSafeData(currentData, step.hasFile)) locked = true;
+            if (step.needsDates && (!$(`date_${step.key}`)?.value || !$(`expire_${step.key}`)?.value)) locked = true;
+            if (step.needsText && !$(`text_${step.key}`)?.value.trim()) locked = true;
+            btn.disabled = locked;
         });
     }
 
     function stamp(key) {
-        if(isViewer) return;
+        if (isViewer) return;
         const step = progressSteps.find(s => s.key === key);
         const oldVal = getSafeData(currentData, key);
 
-        const updateTimeSteps = ['protocol_draft', 'EC_approve', 'manu_draft', 'manu_accept'];
-
-        if(key === 'EC_approve') {
-            currentData['EC_approve_date'] = document.getElementById(`date_${key}`).value;
-            currentData['EC_expire_date'] = document.getElementById(`expire_${key}`).value;
+        if (key === 'EC_approve') {
+            currentData.EC_approve_date = $(`date_${key}`).value;
+            currentData.EC_expire_date = $(`expire_${key}`).value;
         }
 
-        if(step.needsText) {
-            currentData[key] = document.getElementById(`text_${key}`).value;
-        } else {
-            if (oldVal && !updateTimeSteps.includes(key)) {
-                // คงเวลาเดิมไว้
-            } else {
-                currentData[key] = new Date().toLocaleString('th-TH');
-            }
+        if (step.needsText) {
+            currentData[key] = $(`text_${key}`).value;
+        } else if (!oldVal || UPDATE_TIME_STEPS.includes(key)) {
+            currentData[key] = new Date().toLocaleString('th-TH');
         }
-        renderProgress(); 
+        renderProgress();
     }
 
     async function saveData() {
-        if(isViewer) return; 
+        if (isViewer) return;
         try {
-            const titleInput = document.getElementById('Title').value.trim();
+            const titleInput = $('Title').value.trim();
             if (!titleInput) return Swal.fire('แจ้งเตือน', 'กรุณาระบุ Title', 'warning');
 
+            // เก็บค่าจากช่องที่แก้ไขไว้กรณีลืมกดปุ่มอัปเดตย่อย
             progressSteps.forEach(step => {
-                if (step.needsDates && getSafeData(currentData, step.key)) {
-                    currentData['EC_approve_date'] = document.getElementById(`date_${step.key}`).value;
-                    currentData['EC_expire_date'] = document.getElementById(`expire_${step.key}`).value;
+                if (!getSafeData(currentData, step.key)) return;
+                if (step.needsDates) {
+                    const d1 = $(`date_${step.key}`), d2 = $(`expire_${step.key}`);
+                    if (d1 && d2) {
+                        currentData.EC_approve_date = d1.value;
+                        currentData.EC_expire_date = d2.value;
+                    }
                 }
-                if (step.needsText && getSafeData(currentData, step.key)) {
-                    currentData[step.key] = document.getElementById(`text_${step.key}`).value;
+                if (step.needsText) {
+                    const txt = $(`text_${step.key}`);
+                    if (txt) currentData[step.key] = txt.value;
                 }
             });
 
             Swal.fire({ title: 'กำลังบันทึก...', text: 'โปรดรอสักครู่', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-            const payload = { ...currentData };
-            payload.Title = titleInput;
-            
-            // ตรวจสอบการเลือก MS
-            const msSelect = document.getElementById('ramaID_MS');
-            if (!msSelect.disabled) {
-                payload.ramaID_MS = msSelect.value;
-                payload.main_staff = msSelect.options[msSelect.selectedIndex]?.text;
-                if (payload.main_staff && payload.main_staff.includes('-- เลือก')) {
-                    payload.main_staff = "";
-                }
+
+            const payload = { ...currentData, Title: titleInput };
+
+            const readActiveSelect = (selectEl) => {
+                if (!selectEl || selectEl.disabled || selectEl.offsetParent === null) return null;
+                const label = selectEl.options[selectEl.selectedIndex]?.text || '';
+                return { value: selectEl.value, label: label.includes('-- เลือก') ? '' : label };
+            };
+
+            const activeMS = readActiveSelect($('ramaID_MS'));
+            if (activeMS) {
+                payload.ramaID_MS = activeMS.value;
+                payload.main_staff = activeMS.label;
             }
 
-            // 🌟 ตรวจสอบการเปลี่ยนแปลง MR (ถ้า MS เป็นคนแก้)
-            const mrSelect = document.getElementById('ramaID_MR');
-            if (mrSelect && !mrSelect.disabled && mrSelect.offsetParent !== null) {
-                payload.ramaID_MR = mrSelect.value;
-                payload.main_research = mrSelect.options[mrSelect.selectedIndex]?.text;
-                if (payload.main_research && payload.main_research.includes('-- เลือก')) {
-                    payload.main_research = "";
-                }
-            } else {
-                if (!payload.main_research) payload.main_research = currentData.main_research;
+            const activeMR = readActiveSelect($('ramaID_MR'));
+            if (activeMR) {
+                payload.ramaID_MR = activeMR.value;
+                payload.main_research = activeMR.label;
+            } else if (!payload.main_research) {
+                payload.main_research = currentData.main_research;
             }
 
             payload.other_research = currentData.other_research.join('\n');
             payload.other_staff = currentData.other_staff.join('\n');
-            
-            payload.draftLinkBase64 = pendingFiles['protocol_draft'] || null;
-            payload.draft_linkBase64 = pendingFiles['protocol_draft'] || null;
 
-            payload.ecLinkBase64 = pendingFiles['EC_approve'] || null;
-            payload.EC_linkBase64 = pendingFiles['EC_approve'] || null;
+            // ส่ง Base64 เพียงคีย์เดียวต่อไฟล์ (ลดขนาดข้อมูลที่ส่งขึ้น Server)
+            payload.draftLinkBase64 = pendingFiles.protocol_draft || null;
+            payload.ecLinkBase64 = pendingFiles.EC_approve || null;
+            payload.manuDraftBase64 = pendingFiles.manu_draft || null;
+            payload.manuLinkBase64 = pendingFiles.manu_accept || null;
 
-            payload.manuDraftBase64 = pendingFiles['manu_draft'] || null;
-            payload.manu_draft_linkBase64 = pendingFiles['manu_draft'] || null;
+            const resp = await fetch(GAS_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'saveResearch', payload })
+            });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
 
-            payload.manuLinkBase64 = pendingFiles['manu_accept'] || null;
-            payload.manu_linkBase64 = pendingFiles['manu_accept'] || null;
-            payload.Manu_linkBase64 = pendingFiles['manu_accept'] || null;
-
-            const resp = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'saveResearch', payload: payload }) });
             const res = await resp.json();
             if (res.status === 'success') {
-                Swal.fire('สำเร็จ', 'บันทึกข้อมูลเรียบร้อย', 'success').then(() => fetchInitialData());
+                Swal.fire('สำเร็จ', res.message || 'บันทึกข้อมูลเรียบร้อย', 'success').then(() => fetchInitialData());
+            } else {
+                Swal.fire('ข้อผิดพลาด', res.message || 'บันทึกไม่สำเร็จ', 'error');
             }
-        } catch (e) { Swal.fire('Error', e.message, 'error'); }
+        } catch (e) {
+            Swal.fire('Error', e.message, 'error');
+        }
     }
 
     // ==========================================
-    // 📊 Dashboard Logic
+    // Dashboard Logic
     // ==========================================
-    function formatList(rawString) {
-        if (!rawString) return '<span class="text-muted small">-</span>';
-        return rawString.toString().split('\n').filter(n => n.trim() !== '').join('<br>');
+    function toggleDashboard(show) {
+        toggleDisplay('main-view', !show);
+        toggleDisplay('dashboard-view', show);
+        if (show) loadDashboardData();
     }
 
-    function openDashboard() { document.getElementById('main-view').style.display = 'none'; document.getElementById('dashboard-view').style.display = 'block'; loadDashboardData(); }
-    function closeDashboard() { document.getElementById('dashboard-view').style.display = 'none'; document.getElementById('main-view').style.display = 'block'; }
-    
-// ==========================================
-    // 📊 Dashboard Logic (มีระบบคัดกรอง Filter และแสดง Group ของ MR)
-    // ==========================================
-    let globalActiveDashboardData = []; // เก็บข้อมูลงานวิจัย
-    let globalDoctorsList = []; // 🌟 เก็บข้อมูลกลุ่มรายชื่อแพทย์ (ดึงจากชีต staff)
-
-    function loadDashboardData() {
-        const container = document.getElementById('dashboard-container');
+    async function loadDashboardData() {
+        const container = $('dashboard-container');
         container.innerHTML = '<div class="col-12 text-center py-5"><div class="spinner-border text-primary"></div><p class="mt-2 text-muted">กำลังโหลดและตรวจสอบสถานะการทำงาน...</p></div>';
-        
-        fetch(`${GAS_URL}?action=getAllResearch`).then(res => res.json()).then(data => {
-            // 🌟 นำข้อมูลบุคลากรมาเก็บไว้เพื่อใช้หา Group
-            globalDoctorsList = data.doctors || []; 
 
-            let active = data.researches.filter(res => getSafeData(res, 'MS_manu_accept') === "");
-            if (active.length === 0) {
+        try {
+            const data = await (await fetch(`${GAS_URL}?action=getAllResearch`)).json();
+            if (data.error) return Swal.fire('Error', data.error, 'error');
+
+            globalDoctorsList = data.doctors || [];
+            const active = (data.researches || [])
+                .filter(res => !getSafeData(res, 'MS_manu_accept'))
+                .map(res => enrichResearchStatus(res, true));
+
+            if (!active.length) {
                 container.innerHTML = '<div class="col-12 text-center text-success py-5"><h5>🎉 ไม่มีงานวิจัยที่อยู่ระหว่างดำเนินการ</h5></div>';
                 return;
             }
 
-            active.forEach(res => {
-                let score = 0; dashboardSteps.forEach(s => { if(getSafeData(res, s.key)) score++; });
-                res.score = score;
-
-                const dbMR = getSafeData(res, 'ramaID_MR');
-                const dbMS = getSafeData(res, 'ramaID_MS');
-                const myName = (masterData.currentUserName || "").trim();
-                const rawOR = getSafeData(res, 'other_research') || "";
-                const rawOS = getSafeData(res, 'other_staff') || "";
-
-                const isMR = isSameID(currentUser.id, dbMR);
-                const isMS = isSameID(currentUser.id, dbMS);
-                const isOR = rawOR.includes(myName);
-                const isOS = rawOS.includes(myName);
-
-                res.isMyActionRequired = false;
-                res.actionableLabel = "";
-                res.isPrimaryRole = isMR || isMS;
-
-                if (res.isPrimaryRole) {
-                    let prevOk = true;
-                    for (let i = 0; i < progressSteps.length; i++) {
-                        let step = progressSteps[i];
-                        let val = getSafeData(res, step.key);
-                        
-                        let isMyStrictRole = (step.role === 'MR' && isMR) || (step.role === 'MS' && isMS);
-                        if (!val) {
-                            if (prevOk && isMyStrictRole) {
-                                res.isMyActionRequired = true;
-                                res.actionableLabel = step.label;
-                            }
-                            break;
-                        }
-                    }
-                }
-            });
-            
-            active.sort((a,b) => {
-                if (a.isMyActionRequired && !b.isMyActionRequired) return -1;
-                if (!a.isMyActionRequired && b.isMyActionRequired) return 1;
-                if (a.isPrimaryRole && !b.isPrimaryRole) return -1;
-                if (!a.isPrimaryRole && b.isPrimaryRole) return 1;
-                return b.score - a.score;
-            });
-
-            globalActiveDashboardData = active;
+            globalActiveDashboardData = sortResearches(active, true);
             populateDashboardFilterOptions();
             renderDashboardCards(globalActiveDashboardData);
-        });
+        } catch (e) {
+            container.innerHTML = `<div class="col-12 text-center text-danger py-5">เกิดข้อผิดพลาด: ${e.message}</div>`;
+        }
     }
 
-    // 1. สร้างตัวเลือกรายชื่อใน Dropdown
     function populateDashboardFilterOptions() {
-        const mrSelect = document.getElementById('db-filter-mr');
-        const msSelect = document.getElementById('db-filter-ms');
-        
-        // กรองหารายชื่อ MR และ MS ที่ไม่ซ้ำกัน
-        const mrNames = [...new Set(globalActiveDashboardData.map(r => getSafeData(r, 'main_research') || getSafeData(r, 'ramaID_MR')).filter(n => n && n !== '-'))].sort();
-        const msNames = [...new Set(globalActiveDashboardData.map(r => getSafeData(r, 'main_staff') || getSafeData(r, 'ramaID_MS')).filter(n => n && n !== '-'))].sort();
+        const getUniqueNames = (nameKey, idKey) => [...new Set(
+            globalActiveDashboardData
+                .map(r => getSafeData(r, nameKey) || getSafeData(r, idKey))
+                .filter(n => n && n !== '-')
+        )].sort();
 
-        mrSelect.innerHTML = '<option value="">-- ทั้งหมด (ทุก MR) --</option>';
-        mrNames.forEach(name => {
-            // 🌟 ค้นหาข้อมูล Group ของรายชื่อนี้จาก globalDoctorsList
-            const docInfo = globalDoctorsList.find(d => d.name === name);
-            const groupText = (docInfo && docInfo.group) ? ` (${docInfo.group})` : '';
-            
-            // นำ name มาต่อกับ groupText เพื่อแสดงผล แต่ value ให้ใช้ name เหมือนเดิมเพื่อใช้ตอน Filter
-            mrSelect.add(new Option(name + groupText, name));
+        const mrItems = getUniqueNames('main_research', 'ramaID_MR').map(name => {
+            const doc = globalDoctorsList.find(d => d.name === name);
+            return { value: name, label: doc?.group ? `${name} (${doc.group})` : name };
         });
 
-        msSelect.innerHTML = '<option value="">-- ทั้งหมด (ทุก MS) --</option>';
-        msNames.forEach(name => msSelect.add(new Option(name, name)));
+        const msItems = getUniqueNames('main_staff', 'ramaID_MS').map(name => ({ value: name, label: name }));
+
+        populateSelect('db-filter-mr', mrItems, '-- ทั้งหมด (ทุก MR) --');
+        populateSelect('db-filter-ms', msItems, '-- ทั้งหมด (ทุก MS) --');
     }
 
-    // 2. ดักจับเมื่อมีการเลือก Dropdown (กรองข้อมูล)
     function applyDashboardFilters() {
-        const mrValue = document.getElementById('db-filter-mr').value;
-        const msValue = document.getElementById('db-filter-ms').value;
+        const mrValue = $('db-filter-mr').value;
+        const msValue = $('db-filter-ms').value;
 
-        const filteredData = globalActiveDashboardData.filter(res => {
-            const mrNameString = getSafeData(res, 'main_research') || getSafeData(res, 'ramaID_MR') || '';
-            const msNameString = getSafeData(res, 'main_staff') || getSafeData(res, 'ramaID_MS') || '';
-            
-            const mrMatch = mrValue === "" || mrNameString === mrValue;
-            const msMatch = msValue === "" || msNameString === msValue;
-            
-            return mrMatch && msMatch;
+        const filtered = globalActiveDashboardData.filter(res => {
+            const mrName = getSafeData(res, 'main_research') || getSafeData(res, 'ramaID_MR');
+            const msName = getSafeData(res, 'main_staff') || getSafeData(res, 'ramaID_MS');
+            return (!mrValue || mrName === mrValue) && (!msValue || msName === msValue);
         });
-
-        renderDashboardCards(filteredData);
+        renderDashboardCards(filtered);
     }
 
-    // 3. ปุ่มสำหรับเคลียร์การค้นหา
     function resetDashboardFilters() {
-        document.getElementById('db-filter-mr').value = "";
-        document.getElementById('db-filter-ms').value = "";
+        $('db-filter-mr').value = '';
+        $('db-filter-ms').value = '';
         renderDashboardCards(globalActiveDashboardData);
     }
 
-    // 4. วาดการ์ดแสดงผลงานวิจัยลงหน้าจอ
     function renderDashboardCards(dataList) {
-        const container = document.getElementById('dashboard-container');
-        container.innerHTML = '';
-
-        if (dataList.length === 0) {
+        const container = $('dashboard-container');
+        if (!dataList.length) {
             container.innerHTML = '<div class="col-12 text-center py-5 text-muted"><h5>❌ ไม่พบข้อมูลงานวิจัยที่ตรงกับเงื่อนไข</h5></div>';
             return;
         }
 
-        dataList.forEach(res => {
+        container.innerHTML = dataList.map(res => {
             const title = getSafeData(res, 'Title') || 'ไม่ได้ระบุชื่อเรื่อง';
             const mrName = getSafeData(res, 'main_research') || getSafeData(res, 'ramaID_MR') || '-';
             const msName = getSafeData(res, 'main_staff') || getSafeData(res, 'ramaID_MS') || '-';
@@ -895,65 +839,44 @@
             const ecTag = generateECTag(getSafeData(res, 'EC_expire_date'));
             const percentComplete = Math.round((res.score / dashboardSteps.length) * 100);
 
-            let steps = '';
-            dashboardSteps.forEach(s => { 
-                const isDone = getSafeData(res, s.key) !== "";
-                steps += `<div class="step-box ${isDone ? 'done' : 'pending'}">${s.label}</div>`;
-            });
+            const stepsHtml = dashboardSteps.map(s =>
+                `<div class="step-box ${getSafeData(res, s.key) ? 'done' : 'pending'}">${s.dashLabel}</div>`
+            ).join('');
 
-            const actionBadge = res.isMyActionRequired ? `<span class="badge bg-danger blink-alert shadow-sm mt-2" style="font-size: 0.85rem;">🚩 รอคุณดำเนินการ: ${res.actionableLabel}</span>` : '';
-            const borderClass = res.isMyActionRequired ? 'border-danger' : 'border-primary';
+            const actionBadge = res.isMyActionRequired
+                ? `<span class="badge bg-danger blink-alert shadow-sm mt-2" style="font-size: 0.85rem;">🚩 รอคุณดำเนินการ: ${res.actionableLabel}</span>`
+                : '';
 
-            container.innerHTML += `
+            return `
             <div class="col-md-6 col-lg-12">
-                <div class="card dashboard-card shadow-sm h-100 border-start border-4 ${borderClass}">
+                <div class="card dashboard-card shadow-sm h-100 border-start border-4 ${res.isMyActionRequired ? 'border-danger' : 'border-primary'}">
                     <div class="card-body">
-                
                         <div class="d-flex justify-content-between align-items-start border-bottom pb-2 mb-3">
                             <div>
                                 <h5 class="card-title text-dark fw-bold mb-0">${res.isMyActionRequired ? '🚩 ' : ''}📄 ${title} ${ecTag}</h5>
                                 ${actionBadge}
                             </div>
-                       
                             <span class="badge bg-primary rounded-pill shadow-sm" style="font-size: 0.85rem;">คืบหน้า ${percentComplete}%</span>
                         </div>
-
                         <div class="row gx-4 gy-3">
-                         
                             <div class="col-sm-6">
                                 <div class="p-3 bg-light rounded border h-100">
                                     <div class="mb-2"><div class="role-title">ผู้วิจัยหลัก (Main Research)</div><span class="badge bg-primary text-white" style="font-size:0.9rem;">${mrName}</span></div>
-   
                                     <div><div class="role-title">แพทย์ร่วม (Other Research)</div><div class="name-list mt-1">${orList}</div></div>
                                 </div>
-                      
                             </div>
                             <div class="col-sm-6">
                                 <div class="p-3 bg-light rounded border h-100">
-                
                                     <div class="mb-2"><div class="role-title">อ.ที่ปรึกษาหลัก (Main Staff)</div><span class="badge bg-success text-white" style="font-size:0.9rem;">${msName}</span></div>
                                     <div><div class="role-title">อาจารย์ร่วม (Other Staff)</div><div class="name-list mt-1">${osList}</div></div>
-                       
                                 </div>
                             </div>
                         </div>
-                        <div class="step-container mt-3 pt-3 border-top">${steps}</div>
+                        <div class="step-container mt-3 pt-3 border-top">${stepsHtml}</div>
                     </div>
                 </div>
             </div>`;
-        });
-    }
-</script>
-
-<script>
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('sw.js').then((reg) => {
-                console.log('PWA Service Worker registered.', reg);
-            }).catch((err) => {
-                console.log('PWA Service Worker registration failed:', err);
-            });
-        });
+        }).join('');
     }
 </script>
 </body>
